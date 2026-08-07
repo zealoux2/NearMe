@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern Sidebar · Top bar</title>
+    <!-- Tailwind via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Font Awesome icons (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <style>
+        /* smooth transitions for sidebar */
+        .sidebar-transition {
+            transition: width 0.25s ease, transform 0.2s ease;
+        }
+
+        /* subtle top bar shadow */
+        .top-shadow {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        /* active link style */
+        .nav-link-active {
+            background-color: #eef2ff;
+            color: #4f46e5;
+            font-weight: 500;
+        }
+
+        .nav-link-active i {
+            color: #4f46e5;
+        }
+
+        /* scrollable sidebar content */
+        .sidebar-scroll {
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 20px;
+        }
+
+        /* overlay for mobile */
+        .sidebar-overlay {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div x-data="sidebarApp()" x-init="init()" class="flex h-screen bg-gray-50 font-sans antialiased">
+
+        <!-- Mobile overlay -->
+        <div x-show="mobileOpen" x-transition:enter.duration.200ms x-transition:leave.duration.200ms @click="mobileOpen = false" class="fixed inset-0 z-20 sidebar-overlay md:hidden"></div>
+
+        <!-- ========== SIDEBAR ========== -->
+        <aside :class="{
+      'w-[72px]': !expanded && !mobileOpen,
+      'w-[260px]': expanded || mobileOpen
+    }" class="sidebar-transition fixed md:relative z-30 h-full bg-white border-r border-gray-200/80 flex flex-col shadow-sm"
+            :style="mobileOpen ? 'transform: translateX(0);' : (window.innerWidth < 768 ? 'transform: translateX(-100%);' : 'transform: translateX(0);')">
+            <!-- brand / logo -->
+            <div class="flex items-center h-16 px-4 border-b border-gray-200/70 shrink-0">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <div
+                        class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-xl font-bold shadow-sm shrink-0">
+                        <i class="fas fa-cube"></i>
+                    </div>
+                    <span x-show="expanded || mobileOpen" x-transition:enter.duration.200ms
+                        class="text-lg font-semibold text-gray-800 whitespace-nowrap">Dashboard</span>
+                </div>
+            </div>
+
+            <!-- navigation links -->
+            <nav class="flex-1 px-3 py-5 sidebar-scroll">
+                <ul class="space-y-1.5">
+                    <!-- link items -->
+                    <template x-for="(item, idx) in navItems" :key="idx">
+                        <li>
+                            <a href="#" @click.prevent="active = idx; if(window.innerWidth < 768) mobileOpen = false"
+                                class="flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm text-gray-600 hover:bg-indigo-50/70 transition-all duration-150 group"
+                                :class="active === idx ? 'nav-link-active' : ''">
+                                <i :class="item.icon + ' w-5 text-center text-lg shrink-0'"></i>
+                                <span x-show="expanded || mobileOpen" x-transition:enter.duration.200ms
+                                    class="whitespace-nowrap" x-text="item.label"></span>
+                                <!-- optional badge -->
+                                <span x-show="(expanded || mobileOpen) && item.badge"
+                                    class="ml-auto text-[11px] font-medium bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full"
+                                    x-text="item.badge"></span>
+                            </a>
+                        </li>
+                    </template>
+                </ul>
+
+                <!-- bottom spacer / secondary section -->
+                <div class="mt-8 pt-4 border-t border-gray-200/60">
+                    <ul class="space-y-1.5">
+                        <li>
+                            <a href="#"
+                                class="flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm text-gray-600 hover:bg-indigo-50/70 transition">
+                                <i class="fas fa-cog w-5 text-center text-lg"></i>
+                                <span x-show="expanded || mobileOpen" x-transition:enter.duration.200ms>Settings</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#"
+                                class="flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm text-gray-600 hover:bg-indigo-50/70 transition">
+                                <i class="fas fa-question-circle w-5 text-center text-lg"></i>
+                                <span x-show="expanded || mobileOpen" x-transition:enter.duration.200ms>Help</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- user profile (bottom) -->
+            <div class="border-t border-gray-200/70 p-3 shrink-0">
+                <div class="flex items-center gap-3 rounded-xl p-2 hover:bg-gray-50/80 transition cursor-default">
+                    <div
+                        class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-semibold text-sm shadow-sm shrink-0">
+                        JD
+                    </div>
+                    <div x-show="expanded || mobileOpen" x-transition:enter.duration.200ms class="overflow-hidden">
+                        <p class="text-sm font-medium text-gray-800 leading-tight">Jane Doe</p>
+                        <p class="text-xs text-gray-500">jane@example.com</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ========== MAIN CONTENT ========== -->
+        <div class="flex-1 flex flex-col w-full min-w-0 transition-all duration-200" :class="{'md:ml-[0px]': !expanded,'md:ml-[0px]': expanded,'ml-0': mobileOpen}">
+
+            <!-- ===== TOP BAR ===== -->
+            <header
+                class="sticky top-0 z-10 h-16 bg-white/90 backdrop-blur-sm top-shadow flex items-center justify-between px-4 md:px-6 border-b border-gray-200/50">
+                <!-- left: hamburger + title -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- mobile toggle (shown on small screens) -->
+                    <button @click="mobileOpen = !mobileOpen"
+                        class="md:hidden p-2 -ml-2 rounded-lg hover:bg-gray-100 text-gray-600">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <!-- desktop toggle (hidden on mobile) -->
+                    <button @click="toggleSidebar"
+                        class="hidden md:flex p-2 -ml-2 rounded-lg hover:bg-gray-100 text-gray-600">
+                        <i class="fas fa-arrow-left text-lg" :class="expanded ? 'rotate-0' : 'rotate-180'"></i>
+                    </button>
+                    <h1 class="text-lg font-semibold text-gray-800 truncate">Analytics</h1>
+                </div>
+
+                <!-- right: actions + avatar -->
+                <div class="flex items-center gap-2 md:gap-4 flex-shrink-0">
+                    <!-- search (icon only) -->
+                    <button class="p-2 rounded-full hover:bg-gray-100 text-gray-500 transition">
+                        <i class="fas fa-search text-lg"></i>
+                    </button>
+                    <!-- notifications -->
+                    <button class="p-2 rounded-full hover:bg-gray-100 text-gray-500 transition relative">
+                        <i class="fas fa-bell text-lg"></i>
+                        <span
+                            class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+                    </button>
+                    <!-- divider -->
+                    <span class="hidden md:inline-block w-px h-6 bg-gray-200"></span>
+                    <!-- user avatar (desktop) -->
+                    <div class="hidden md:flex items-center gap-2 cursor-default">
+                        <div
+                            class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-semibold text-sm">
+                            JD
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">Jane</span>
+                        <i class="fas fa-chevron-down text-xs text-gray-400 ml-0.5"></i>
+                    </div>
+                    <!-- mobile avatar (only icon) -->
+                    <div
+                        class="md:hidden w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-semibold text-sm">
+                        JD
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===== PAGE CONTENT ===== -->
+            <main class="flex-1 p-4 md:p-6 overflow-y-auto">
+                <!-- modern welcome card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200/70 p-5 md:p-7 mb-6">
+                    <h2 class="text-2xl font-semibold text-gray-800 flex items-center gap-2">
+                        <i class="fas fa-hand-peace text-indigo-500"></i>
+                        Welcome back, Jane
+                    </h2>
+                    <p class="text-gray-500 mt-1 text-sm">Here's what's happening with your projects today.</p>
+                </div>
+
+                <!-- stat cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-5">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200/70 p-5 flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-2xl">
+                            <i class="fas fa-users"></i></div>
+                        <div>
+                            <p class="text-sm text-gray-500">Total users</p>
+                            <p class="text-xl font-bold text-gray-800">2,451</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200/70 p-5 flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-2xl">
+                            <i class="fas fa-chart-line"></i></div>
+                        <div>
+                            <p class="text-sm text-gray-500">Revenue</p>
+                            <p class="text-xl font-bold text-gray-800">$4,321</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200/70 p-5 flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 text-2xl">
+                            <i class="fas fa-clock"></i></div>
+                        <div>
+                            <p class="text-sm text-gray-500">Pending</p>
+                            <p class="text-xl font-bold text-gray-800">12</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200/70 p-5 flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600 text-2xl">
+                            <i class="fas fa-envelope"></i></div>
+                        <div>
+                            <p class="text-sm text-gray-500">Messages</p>
+                            <p class="text-xl font-bold text-gray-800">8</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- activity placeholder -->
+                <div class="mt-8 bg-white rounded-2xl shadow-sm border border-gray-200/70 p-5 md:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-800"><i class="fas fa-bolt text-indigo-500 mr-2"></i> Recent
+                            activity</h3>
+                        <a href="#" class="text-sm text-indigo-600 hover:underline">View all</a>
+                    </div>
+                    <div class="space-y-3 text-sm text-gray-600">
+                        <div class="flex items-center gap-3 border-b border-gray-100 pb-2"><i
+                                class="fas fa-circle text-[8px] text-indigo-400"></i> New user registered — 2 min ago
+                        </div>
+                        <div class="flex items-center gap-3 border-b border-gray-100 pb-2"><i
+                                class="fas fa-circle text-[8px] text-emerald-400"></i> Project "Alpha" updated — 1 hour
+                            ago</div>
+                        <div class="flex items-center gap-3"><i class="fas fa-circle text-[8px] text-amber-400"></i>
+                            Payment received — 3 hours ago</div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ========== ALPINE APP ========== -->
+    <script>
+        function sidebarApp() {
+            return {
+                expanded: true,
+                mobileOpen: false,
+                active: 0,
+                navItems: [
+                    { label: 'Dashboard', icon: 'fas fa-th-large', badge: '' },
+                    { label: 'Analytics', icon: 'fas fa-chart-pie', badge: 'Pro' },
+                    { label: 'Orders', icon: 'fas fa-shopping-bag', badge: '12' },
+                    { label: 'Messages', icon: 'fas fa-envelope', badge: '3' },
+                    { label: 'Calendar', icon: 'fas fa-calendar-alt', badge: '' },
+                    { label: 'Projects', icon: 'fas fa-folder', badge: '' },
+                ],
+                init() {
+                    // close mobile sidebar on resize to desktop
+                    window.addEventListener('resize', () => {
+                        if (window.innerWidth >= 768) {
+                            this.mobileOpen = false;
+                        }
+                    });
+                    this.active = 0;
+                },
+                toggleSidebar() {
+                    this.expanded = !this.expanded;
+                }
+            }
+        }
+    </script>
+
+</body>
+
+</html>
