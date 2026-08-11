@@ -1,5 +1,5 @@
 <!-- ===== TOP BAR ===== -->
-<header class="sticky top-0 z-10 h-16 bg-white/90 backdrop-blur-sm  flex items-center justify-between px-4 md:px-6 border-b border-gray-200/50">
+<header class="top-0 z-10 h-16 bg-white/90 backdrop-blur-sm  flex items-center justify-between px-4 md:px-6 border-b border-gray-200/50">
     
     <div class="flex items-center gap-3 min-w-0">
         
@@ -59,7 +59,7 @@
 
 
 <!-- ===================== CURRENT AREA CARD ===================== -->
-<section class="bg-brand-greenSoft border border-green-100 rounded-xl md:px-4 px-3 py-2 m-2">
+<section class="sticky bg-brand-greenSoft border border-green-100 rounded-xl md:px-4 px-3 py-2 m-2">
     <div class="flex items-start justify-between">
         <div>
             <div class="flex items-center gap-1.5 text-emerald-600 text-xs font-semibold">

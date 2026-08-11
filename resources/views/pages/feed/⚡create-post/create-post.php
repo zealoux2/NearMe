@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Category;
 use App\Services\Post\PostService;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -29,19 +28,19 @@ new class extends Component
 
     public array $media = [];
 
-    public function updatedMedia(): void
-    {
-        \Log::debug('MEDIA UPDATED', [
-            'count' => count($this->media),
-            'media' => collect($this->media)->map(function ($file) {
-                return [
-                    'name' => $file?->getClientOriginalName(),
-                    'mime' => $file?->getMimeType(),
-                    'size' => $file?->getSize(),
-                ];
-            })->toArray(),
-        ]);
-    }
+    // public function updatedMedia(): void
+    // {
+    //     \Log::debug('MEDIA UPDATED', [
+    //         'count' => count($this->media),
+    //         'media' => collect($this->media)->map(function ($file) {
+    //             return [
+    //                 'name' => $file?->getClientOriginalName(),
+    //                 'mime' => $file?->getMimeType(),
+    //                 'size' => $file?->getSize(),
+    //             ];
+    //         })->toArray(),
+    //     ]);
+    // }
 
     public function removeMedia(int $index): void
     {
@@ -55,17 +54,16 @@ new class extends Component
         int $categoryId,
         string $categorySlug,
         string $categoryName,
-    )
-    {
+    ): void {
         $this->categoryId = $categoryId;
         $this->categorySlug = $categorySlug;
         $this->categoryName = $categoryName;
     }
 
-
-    public function save(PostService $posts, LocationService $location): void
-    {
-        $this->dispatch('close-create-post-modal');
+    public function save(
+        PostService $posts,
+        LocationService $location
+    ): void {
 
         $this->validate([
             'content' => ['nullable', 'string', 'max:3000'],
@@ -85,30 +83,29 @@ new class extends Component
 
             return;
         }
-        
+
         if ($location->shouldRefresh(auth()->user())) {
 
             $this->waitingForLocation = true;
             $this->pendingSave = true;
 
-            $this->dispatch('upload-location');
-
             $this->dispatch('status-toast', [
                 'type' => 'loading',
                 'title' => 'Checking location',
                 'message' => 'Updating your current location...',
-                'progress' => 35,
+                'progress' => 85,
             ]);
+
+            $this->dispatch('upload-location');
 
             $this->dispatch('request-current-location');
 
             return;
         }
 
-        // No location refresh needed
+
         $this->performSave($posts);
     }
-
 
     #[On('location-updated')]
     public function updateLocation(
@@ -128,7 +125,7 @@ new class extends Component
             'type' => 'loading',
             'title' => 'Location updated',
             'message' => 'Publishing your post...',
-            'progress' => 70,
+            'progress' => 92,
         ]);
 
         $this->waitingForLocation = false;
@@ -163,8 +160,14 @@ new class extends Component
             'type' => 'loading',
             'title' => 'Publishing post',
             'message' => 'Saving your post...',
-            'progress' => 90,
+            'progress' => 95,
         ]);
+
+        // \Log::debug('POST SERVICE INPUT', [
+        //     'content' => $this->content,
+        //     'content_length' => strlen($this->content ?? ''),
+        //     'media_count' => count($this->media),
+        // ]);
 
         $post = $posts->create(
             auth()->user(),
@@ -174,9 +177,16 @@ new class extends Component
             $this->media,
         );
 
-        $post->load(['user', 'category', 'media',]);
+        $post->load([
+            'user',
+            'category',
+            'media',
+        ]);
 
-        $this->dispatch('post-created', postId: $post->id);
+        $this->dispatch(
+            'post-created',
+            postId: $post->id
+        );
 
         $this->dispatch('status-toast', [
             'type' => 'success',
@@ -192,6 +202,5 @@ new class extends Component
 
         $this->dispatch('close-create-post-modal');
     }
-
-
 };
+?>

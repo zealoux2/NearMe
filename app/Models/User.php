@@ -26,6 +26,8 @@ use App\Models\PostBookmark;
  * @property string $name
  * @property string $username
  * @property string $email
+ * @property string $profile_picture
+ * @property string $phone_number
  * @property string $country
  * @property string $state
  * @property string $city
@@ -44,7 +46,7 @@ use App\Models\PostBookmark;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'username', 'email', 'password', 'country', 'state', 'city', 'area', 'display_name', 'feed_radius', 'latitude', 'longitude', 'location_updated_at'])]
+#[Fillable(['name', 'username', 'email', 'profile_picture', 'phone_number', 'password', 'country', 'state', 'city', 'area', 'display_name', 'feed_radius', 'latitude', 'longitude', 'location_updated_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {

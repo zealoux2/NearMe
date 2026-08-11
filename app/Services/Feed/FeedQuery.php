@@ -9,12 +9,20 @@ class FeedQuery
 {
     public function build(): Builder
     {
+        $userId = auth()->id();
+
         return Post::query()
             ->select('posts.*')
             ->with([
                 'user',
                 'category',
                 'media',
+            ])
+            ->withCount('likes','comments')
+            ->withExists([
+                'likes as is_liked' => function ($query) use ($userId) {
+                    $query->where('user_id', $userId);
+                },
             ]);
     }
 }

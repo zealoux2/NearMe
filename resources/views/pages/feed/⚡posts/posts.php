@@ -7,6 +7,7 @@ use Illuminate\Pagination\Cursor;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\Renderless;
 
 new class extends Component
 {
@@ -26,9 +27,11 @@ new class extends Component
 
     public bool $loading = false;
 
+    public ?int $commentsPostId = null;
+
+
     public function mount(): void
     {
-        
         $community = Category::where('slug', 'community')->firstOrFail();
 
         $this->categoryId = $community->id;
@@ -39,6 +42,7 @@ new class extends Component
 
         $this->loadPosts();
     }
+
 
     #[On('category-selected')]
     public function changeCategory(
@@ -58,6 +62,7 @@ new class extends Component
         $this->dispatch('feed-loaded');
     }
 
+
     #[On('feed-radius-changed')]
     public function refreshFeed(): void
     {
@@ -68,6 +73,7 @@ new class extends Component
         $this->dispatch('feed-loaded');
     }
 
+
     public function loadMore(): void
     {
         if (!$this->hasMore || $this->loading) {
@@ -77,6 +83,7 @@ new class extends Component
         $this->loadPosts();
     }
 
+
     public function loadPosts(): void
     {
         $this->loading = true;
@@ -85,19 +92,20 @@ new class extends Component
             ? Cursor::fromEncoded($this->nextCursor)
             : null;
 
-        $results = app(FeedService::class)
-            ->getFeed(
-                auth()->user(),
-                $this->categoryId,
-                $this->perPage,
-                $cursor
-            );
+        $results = app(FeedService::class)->getFeed(
+            auth()->user(),
+            $this->categoryId,
+            $this->perPage,
+            $cursor
+        );
 
         foreach ($results->items() as $post) {
             $this->posts->push($post);
         }
 
-        $this->nextCursor = optional($results->nextCursor())->encode();
+        $this->nextCursor = optional(
+            $results->nextCursor()
+        )->encode();
 
         $this->hasMore = $results->hasMorePages();
 
@@ -105,6 +113,7 @@ new class extends Component
 
         $this->dispatch('feed-loaded');
     }
+
 
     protected function resetFeed(): void
     {
@@ -114,6 +123,7 @@ new class extends Component
 
         $this->hasMore = true;
     }
+
 
     public function openCreatePost(): void
     {
@@ -125,20 +135,74 @@ new class extends Component
         );
     }
 
+
     #[On('post-created')]
     public function prependPost(int $postId): void
     {
-        $post = Post::with([
-            'user',
-            'category',
-            'media',
-        ])->find($postId);
+        $post = Post::query()
+            ->with([
+                'user',
+                'category',
+                'media',
+            ])
+            ->withCount('likes')
+            ->withExists([
+                'likes as is_liked' => fn ($query) =>
+                    $query->where('user_id', auth()->id()),
+            ])
+            ->find($postId);
 
-        if (! $post) {
+        if (!$post) {
             return;
         }
 
         $this->posts->prepend($post);
+    }
+
+
+    #[Renderless]
+    public function setLike(int $postId, bool $liked): void
+    {
+        $post = Post::find($postId);
+
+        if (! $post || ! auth()->check()) {
+            return;
+        }
+
+        $userId = auth()->id();
+
+        if ($liked) {
+            $post->likes()->firstOrCreate([
+                'user_id' => $userId,
+            ]);
+
+            return;
+        }
+
+        $post->likes()
+            ->where('user_id', $userId)
+            ->delete();
+    }
+
+
+    #[On('comment-added')]#[Renderless]
+    public function refreshCommentCount(int $postId): void
+    {
+        $post = $this->posts->firstWhere('id', $postId);
+
+        if (!$post) {
+            return;
+        }
+
+        $post->comments_count = $post->comments()
+            ->where('is_active', true)
+            ->count();
+
+        $post->likes_count = $post->likes()->count();
+
+        $post->is_liked = $post->likes()
+            ->where('user_id', auth()->id())
+            ->exists();
     }
 
 };

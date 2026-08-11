@@ -214,10 +214,10 @@
         
         <!-- ========== MAIN CONTENT ========== -->
         <div class="flex-1 flex flex-col w-full min-w-0 transition-all duration-200" :class="{'md:ml-[0px]': !expanded,'md:ml-[0px]': expanded,'ml-0': mobileOpen}">
-            @include('layouts.Navbar.topbar')
 
             
             <div class="flex-1 overflow-y-auto">
+                @include('layouts.Navbar.topbar')
                 @include('layouts.Navbar.locationbar')
                 <div class="p-2 sm:p-3 md:p-6">
                     {{ $slot }}
