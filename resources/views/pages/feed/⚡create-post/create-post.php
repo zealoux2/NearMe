@@ -28,19 +28,6 @@ new class extends Component
 
     public array $media = [];
 
-    // public function updatedMedia(): void
-    // {
-    //     \Log::debug('MEDIA UPDATED', [
-    //         'count' => count($this->media),
-    //         'media' => collect($this->media)->map(function ($file) {
-    //             return [
-    //                 'name' => $file?->getClientOriginalName(),
-    //                 'mime' => $file?->getMimeType(),
-    //                 'size' => $file?->getSize(),
-    //             ];
-    //         })->toArray(),
-    //     ]);
-    // }
 
     public function removeMedia(int $index): void
     {
@@ -163,12 +150,6 @@ new class extends Component
             'progress' => 95,
         ]);
 
-        // \Log::debug('POST SERVICE INPUT', [
-        //     'content' => $this->content,
-        //     'content_length' => strlen($this->content ?? ''),
-        //     'media_count' => count($this->media),
-        // ]);
-
         $post = $posts->create(
             auth()->user(),
             $this->categoryId,
@@ -181,6 +162,16 @@ new class extends Component
             'user',
             'category',
             'media',
+        ]);
+
+        $post->loadCount([
+            'likes',
+            'comments',
+        ]);
+
+        $post->loadExists([
+            'likes as is_liked' => fn ($query) =>
+                $query->where('user_id', auth()->id()),
         ]);
 
         $this->dispatch(
@@ -203,4 +194,3 @@ new class extends Component
         $this->dispatch('close-create-post-modal');
     }
 };
-?>

@@ -6,7 +6,6 @@ use App\Services\Feed\FeedService;
 use Illuminate\Pagination\Cursor;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Illuminate\Support\Collection;
 use Livewire\Attributes\Renderless;
 
 new class extends Component
@@ -19,7 +18,7 @@ new class extends Component
 
     public int $perPage = 10;
 
-    public Collection $posts;
+    public array $posts = [];
 
     public ?string $nextCursor = null;
 
@@ -38,9 +37,23 @@ new class extends Component
         $this->categorySlug = $community->slug;
         $this->categoryName = $community->name;
 
-        $this->posts = collect();
+        $this->posts = [];
 
         $this->loadPosts();
+    }
+
+    public function hydrate(): void
+    {
+        foreach ($this->posts as $post) {
+            $post->loadCount([
+                'likes',
+                'comments',
+            ]);
+
+            $post->is_liked = $post->likes()
+                ->where('user_id', auth()->id())
+                ->exists();
+        }
     }
 
 
@@ -100,7 +113,7 @@ new class extends Component
         );
 
         foreach ($results->items() as $post) {
-            $this->posts->push($post);
+            $this->posts[] = $post;
         }
 
         $this->nextCursor = optional(
@@ -117,7 +130,7 @@ new class extends Component
 
     protected function resetFeed(): void
     {
-        $this->posts = collect();
+        $this->posts = [];
 
         $this->nextCursor = null;
 
@@ -145,7 +158,7 @@ new class extends Component
                 'category',
                 'media',
             ])
-            ->withCount('likes')
+            ->withCount('likes', 'comments')
             ->withExists([
                 'likes as is_liked' => fn ($query) =>
                     $query->where('user_id', auth()->id()),
@@ -156,16 +169,38 @@ new class extends Component
             return;
         }
 
-        $this->posts->prepend($post);
+        array_unshift($this->posts, $post);
     }
 
+    public function openComments(int $postId): void
+    {
+        $this->commentsPostId = $postId;
+    }
+
+    public function closeComments(): void
+    {
+        $this->commentsPostId = null;
+    }
+
+    public function getCommentsPostProperty(): ?Post
+    {
+        if (!$this->commentsPostId) {
+            return null;
+        }
+
+        return collect($this->posts)->firstWhere('id', $this->commentsPostId);
+    }
 
     #[Renderless]
     public function setLike(int $postId, bool $liked): void
     {
+        if (! auth()->check()) {
+            return;
+        }
+
         $post = Post::find($postId);
 
-        if (! $post || ! auth()->check()) {
+        if (! $post) {
             return;
         }
 
@@ -175,34 +210,43 @@ new class extends Component
             $post->likes()->firstOrCreate([
                 'user_id' => $userId,
             ]);
-
-            return;
+        } else {
+            $post->likes()
+                ->where('user_id', $userId)
+                ->delete();
         }
 
-        $post->likes()
-            ->where('user_id', $userId)
-            ->delete();
+        $post->loadCount([
+            'likes',
+            'comments',
+        ]);
+
+        foreach ($this->posts as $index => $feedPost) {
+            if ($feedPost->id === $postId) {
+                $this->posts[$index]->likes_count = $post->likes_count;
+                $this->posts[$index]->comments_count = $post->comments_count;
+
+                $this->posts[$index]->is_liked = $liked;
+
+                break;
+            }
+        }
     }
 
-
-    #[On('comment-added')]#[Renderless]
+    #[On('comment-added')]
     public function refreshCommentCount(int $postId): void
     {
-        $post = $this->posts->firstWhere('id', $postId);
+        foreach ($this->posts as $post) {
 
-        if (!$post) {
-            return;
+            $post->loadCount([
+                'likes',
+                'comments',
+            ]);
+
+            $post->is_liked = $post->likes()
+                ->where('user_id', auth()->id())
+                ->exists();
         }
-
-        $post->comments_count = $post->comments()
-            ->where('is_active', true)
-            ->count();
-
-        $post->likes_count = $post->likes()->count();
-
-        $post->is_liked = $post->likes()
-            ->where('user_id', auth()->id())
-            ->exists();
     }
 
 };

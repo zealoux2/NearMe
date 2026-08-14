@@ -42,6 +42,17 @@
                 placeholder="email@example.com"
             />
 
+            <!-- Gender Address -->
+            <flux:input
+                name="gender"
+                :label="__('Gender')"
+                :value="old('gender')"
+                type="text"
+                required
+                autocomplete="gender"
+                placeholder="Select Gender"
+            />
+
             <!-- Password -->
             <flux:input
                 name="password"

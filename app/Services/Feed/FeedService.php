@@ -25,7 +25,7 @@ class FeedService
         ?Cursor $cursor = null,
     ): CursorPaginator {
 
-        $query = $this->feedQuery->build($user->id);
+        $query = $this->feedQuery->build();
 
         foreach ([
             fn () => $this->visibilityFilter->apply($query),

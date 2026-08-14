@@ -3,6 +3,12 @@
 
 <head>
     @include('partials.head')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -27,6 +33,9 @@
 
 
     <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
         .feed-card {
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(2px);
@@ -132,9 +141,9 @@
     </style>
 </head>
 
-<body class="">
+<body >
 
-    <div x-data="sidebarApp()" x-init="init()" x-cloak class="flex h-screen bg-white text-slate-900 font-sans antialiased">
+    <div x-data="sidebarApp()" x-init="init()" x-cloak class="flex h-screen bg-white text-slate-900 antialiased">
         <!-- Mobile overlay -->
         <div x-show="mobileOpen" x-transition:enter.duration.200ms x-transition:leave.duration.200ms @click="mobileOpen = false" class="fixed inset-0 z-20 sidebar-overlay md:hidden"></div>
 

@@ -28,15 +28,15 @@ new class extends Component
 ?>
 
 <div class="relative">
-    <i class="fa-solid fa-location-dot absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-green-600"></i>
+    <i class="fa-solid fa-location-crosshairs absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-green-600"></i>
 
     <select
         wire:model.live="radius"
         wire:change="save($event.target.value)"
-        class="appearance-none rounded-full border border-gray-200 bg-white py-2 pl-10 pr-10 text-sm font-medium shadow-sm transition hover:border-green-500 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-200"
+        class="appearance-none rounded-full border border-gray-200 bg-white py-2 pl-9 pr-7 text-sm font-medium shadow-sm transition hover:border-green-500 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-200"
     >
         @foreach ([0.2, 1, 3, 5, 10] as $km)
-            <option value="{{ $km }}">{{ $km }} km radius</option>
+            <option value="{{ $km }}">{{ $km }} km </option>
         @endforeach
     </select>
 

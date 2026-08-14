@@ -59,29 +59,15 @@
 
 
 <!-- ===================== CURRENT AREA CARD ===================== -->
-<section class="sticky bg-brand-greenSoft border border-green-100 rounded-xl md:px-4 px-3 py-2 m-2">
-    <div class="flex items-start justify-between">
+<section class="bg-white border border-gray-100 rounded-2xl md:px-4 px-3 py-2 m-2">
+    <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-1.5 text-emerald-600 text-xs font-semibold">
+            <div class="flex items-center gap-1.5 text-emerald-600 ">
                 <i class="fa-solid fa-location-dot"></i>
-                <span>Current Area</span>
-                <span class="flex items-center gap-1 ml-1 text-emerald-600 font-semibold">
-                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span> Live
-                </span>
+                <p class="text-sm text-slate-900">{{ auth()->user()->display_name }}</p>
             </div>
-            <p class="text-base font-extrabold text-slate-600 mt-1">{{ auth()->user()->display_name }}</p>
         </div>
-
-        
-        <p class="text-xs pt-1 hidden md:block">
-            Showing posts within <span class="font-bold text-sm text-green-600">{{ auth()->user()->feed_radius }}km</span> radius of your location
-        </p>
         
         <livewire:feed.radius-selector />
     </div>
-
-    
-    <p class="text-xs pt-1 md:hidden">
-        Showing posts within <span class="font-bold text-sm text-green-600">{{ auth()->user()->feed_radius }}km</span> radius of your location
-    </p>
 </section>
